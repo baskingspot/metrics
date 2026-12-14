@@ -5,8 +5,8 @@
 //! the expected bytes only: an input here is a Zig call, not text.
 
 const std = @import("std");
-const testing = std.testing;
 const Io = std.Io;
+const testing = std.testing;
 
 const metrics = @import("metrics");
 const testingx = @import("testingx");
@@ -296,8 +296,6 @@ test "an integer keeps every digit" {
 
 // A rejected histograms-length pair is a caller bug the assert catches; the
 // property here is the bytes, over generated bucket sets.
-const HistogramCase = struct { limits: []const f64, counts: []const u64, sum: f64, count: u64 };
-
 test "property: a histogram document keeps every bucket invariant" {
     var prng: std.Random.DefaultPrng = .init(testing.random_seed);
     const random = prng.random();
@@ -345,17 +343,17 @@ test "property: a histogram document keeps every bucket invariant" {
 
         for (0..bucket_count) |i| {
             const line = lines[2 + i];
-            try testing.expect(std.mem.startsWith(u8, line, "h_bucket{k=\"v\",le=\""));
+            try testing.expectStringStartsWith(line, "h_bucket{k=\"v\",le=\"");
             try testing.expectEqual(limits[i], try std.fmt.parseFloat(f64, try lineLe(line)));
             try testing.expectEqual(counts[i], try std.fmt.parseInt(u64, lineValue(line), 10));
         }
 
         const inf_line = lines[2 + bucket_count];
-        try testing.expect(std.mem.startsWith(u8, inf_line, "h_bucket{k=\"v\",le=\"+Inf\"} "));
+        try testing.expectStringStartsWith(inf_line, "h_bucket{k=\"v\",le=\"+Inf\"} ");
         try testing.expectEqual(total, try std.fmt.parseInt(u64, lineValue(inf_line), 10));
 
-        try testing.expect(std.mem.startsWith(u8, lines[3 + bucket_count], "h_sum{k=\"v\"} "));
-        try testing.expect(std.mem.startsWith(u8, lines[4 + bucket_count], "h_count{k=\"v\"} "));
+        try testing.expectStringStartsWith(lines[3 + bucket_count], "h_sum{k=\"v\"} ");
+        try testing.expectStringStartsWith(lines[4 + bucket_count], "h_count{k=\"v\"} ");
         try testing.expectEqual(
             total,
             try std.fmt.parseInt(u64, lineValue(lines[4 + bucket_count]), 10),

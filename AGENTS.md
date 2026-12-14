@@ -10,7 +10,7 @@ Prometheus text exposition format for Zig: write metrics to any writer, no HTTP.
 
 Zig 0.17. The flake is the tool contract, from `baskingspot/nix`: `nix develop` provides Zig 0.17, `ziglint`, and the base tools, and nothing comes from the system PATH. `just ci` runs the full gate.
 
-`zig fmt` must leave the tree unchanged. `@intFromEnum` is `@backingInt` under 0.17's formatter, so write the spelling the formatter keeps.
+`ziglint fmt` must leave the tree unchanged. `@intFromEnum` is `@backingInt` under 0.17's formatter, so write the spelling the formatter keeps.
 
 The justfile is the command interface: `just test`, `just lint`, `just ci`. Run `just fmt` before you commit.
 
@@ -18,7 +18,7 @@ The justfile is the command interface: `just test`, `just lint`, `just ci`. Run 
 
 - Commit messages are one line, `area: summary`, and every commit is signed. Do not rewrite pushed history.
 - Gate commands on their exit codes, and claim only what you ran.
-- Format with `zig fmt` and lint with `ziglint`. `just fmt` and `just lint` run both.
+- Format with `ziglint fmt` and lint with `ziglint`. `just fmt` and `just lint` run both.
 - Two layers in one file, because Zig cannot add a method from another: `src/writer.zig` has a primitives half (`help`, `kind`, `name`, `value`, `line`) and a compositions half (`writeMetric`, `writeFamily`, `writeHistogram`, `FamilyWriter.writeHistogramSeries`), separated by a doc comment. A composition may only write through the primitives, and the test `the composition is the primitives, byte for byte` is what enforces it.
 - No HTTP, allocator, clock, thread, or `var` in the library. The only error is the sink's.
 - Ordering, family uniqueness, and help-or-no-help are the caller's. Do not add a registry, a document type, or a sample sequence.

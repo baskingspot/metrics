@@ -14,8 +14,8 @@
 //! on the wire are the writer's job: read it with `get` and pass the number.
 
 const std = @import("std");
-const testing = std.testing;
 const math = std.math;
+const testing = std.testing;
 
 const storage = @import("storage.zig");
 

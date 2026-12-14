@@ -16,8 +16,8 @@
 //! primitives and gets the same values and escaping.
 
 const std = @import("std");
-const Io = std.Io;
 const assert = std.debug.assert;
+const Io = std.Io;
 const testing = std.testing;
 
 const escaping = @import("escape.zig");
@@ -303,12 +303,12 @@ test "the composition is the primitives, byte for byte" {
 
     var composed_buffer: [512]u8 = undefined;
     var composed_out: Io.Writer = .fixed(&composed_buffer);
-    var composed = Writer.init(&composed_out);
+    var composed: Writer = .init(&composed_out);
     try composed.writeHistogram(metric, .{ .method = "GET" }, &limits, &counts, 5.5, 3);
 
     var by_hand_buffer: [512]u8 = undefined;
     var by_hand_out: Io.Writer = .fixed(&by_hand_buffer);
-    var by_hand = Writer.init(&by_hand_out);
+    var by_hand: Writer = .init(&by_hand_out);
     try by_hand.help("h", "");
     try by_hand.kind("h", .histogram);
     try by_hand.name("h_bucket", .{ .method = "GET", .le = "1048576" });
@@ -326,7 +326,7 @@ test "the composition is the primitives, byte for byte" {
 test "a tuple of label groups writes in order" {
     var buffer: [256]u8 = undefined;
     var out: Io.Writer = .fixed(&buffer);
-    var w = Writer.init(&out);
+    var w: Writer = .init(&out);
     try w.name("x", .{ .{ .a = "1" }, .{ .b = "2" } });
     try testing.expectEqualStrings("x{a=\"1\",b=\"2\"}", out.buffered());
 }

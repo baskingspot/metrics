@@ -30,12 +30,8 @@
             ];
             # The oracle for `just check-golden` and `just check-corpus`:
             # Prometheus 3.15.1's own exposition parser, from the flake so the
-            # gates run offline. ziglint lints against the minimum supported
-            # std, which is 0.17.
-            packages = with pkgs; [
-              config.packages."ziglint-0-17"
-              prom2json
-            ];
+            # gates run offline.
+            packages = [ pkgs.prom2json ];
           };
         };
     };

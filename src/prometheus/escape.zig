@@ -13,8 +13,8 @@
 //! check belongs at the boundary that accepts the data.
 
 const std = @import("std");
-const Io = std.Io;
 const assert = std.debug.assert;
+const Io = std.Io;
 const findAny = std.mem.findAny;
 
 /// The value must be valid UTF-8, and the writer does not check. See the

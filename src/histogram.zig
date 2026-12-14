@@ -24,9 +24,9 @@
 //! takes a lock.
 
 const std = @import("std");
-const testing = std.testing;
 const assert = std.debug.assert;
 const math = std.math;
+const testing = std.testing;
 const builtin = @import("builtin");
 
 const counter = @import("counter.zig");
