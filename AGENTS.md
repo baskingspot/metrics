@@ -8,7 +8,7 @@ Prometheus text exposition format for Zig: write metrics to any writer, no HTTP.
 
 ## Environment
 
-Zig 0.17. The flake is the tool contract, from `baskingspot/nix`: `nix develop` provides Zig 0.17, `ziglint`, and the base tools, and nothing comes from the system PATH. `just ci` runs the full gate.
+Zig 0.17. The flake is the tool contract, from `baskingspot/nix`: direnv loads the dev shell from `.envrc`, which provides Zig 0.17, `ziglint`, and the base tools. Nothing comes from the system PATH. The shell is already in it, so run commands directly. For another directory's dev shell, use `direnv exec <dir> <command>`. `just ci` runs the full gate.
 
 `ziglint fmt` must leave the tree unchanged. `@intFromEnum` is `@backingInt` under 0.17's formatter, so write the spelling the formatter keeps.
 

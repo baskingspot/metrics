@@ -94,7 +94,7 @@ consumer, so a consumer's fetch graph is the module and nothing else.
 just ci
 ```
 
-`nix develop` provides the toolchain and the site tools. `just` lists the
+Direnv loads the dev shell from `.envrc`, which provides the toolchain and the site tools. `just` lists the
 recipes, and `just ci` runs what CI runs: the unit tests, the guide's examples,
 lint, the `prom2json` gates, one benchmark iteration, and the site build.
 
