@@ -33,7 +33,6 @@ The justfile is the command interface: `just test`, `just lint`, `just ci`. Run 
 - The oracle is `prom2json`, from the flake. `just check-golden` pipes every golden document through it and `just check-corpus N SEED` renders N seeded random documents and fails on the first rejection, keeping the txtar archive for replay.
 - A compile-fail case is a file in `test/compile_fail/` plus an `.expect` holding the message it must fail with. `just check-compile-fail` runs them and fails if one compiles or fails for the wrong reason.
 - This repo's GitHub settings come from `baskingspot/.github`, with `just settings`. Do not change them by hand.
-- To graduate the project, follow the `baskingspot-new-repo` skill: logos, a real README, and the audit passing.
 
 ## Changelog
 
