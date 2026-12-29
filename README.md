@@ -77,9 +77,9 @@ const prometheus = @import("metrics").prometheus;
 
 Call sites then read `prometheus.Writer` as before. One that wants the
 recording types too imports the package as `metricsx`, the org's rule for a
-shadowed name. `metrics` builds with Zig 0.17. It has one dependency,
-`testingx`, marked lazy and used only after `build.zig` returns for a
-consumer, so a consumer's fetch graph is the module and nothing else.
+shadowed name. It has one dependency, `testingx`, marked lazy and used only
+after `build.zig` returns for a consumer, so a consumer's fetch graph is the
+module and nothing else. `metrics` builds with Zig 0.17.
 
 ## Documentation
 
