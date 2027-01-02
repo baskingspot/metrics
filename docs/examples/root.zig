@@ -11,6 +11,7 @@ pub const histogram = @import("histogram.zig");
 pub const histogram_fold = @import("histogram_fold.zig");
 pub const counter = @import("counter.zig");
 pub const gauge = @import("gauge.zig");
+pub const collect = @import("collect.zig");
 
 test {
     std.testing.refAllDecls(@This());

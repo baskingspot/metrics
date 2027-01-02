@@ -43,6 +43,7 @@ The API is pre-1.0: pin a version, and expect it to move.
 - [The primitives](https://baskingspot.dev/metrics/#the-primitives): `Writer` writes one record at a time, and every composition above it is built from those methods.
 - [Counters](https://baskingspot.dev/metrics/#counters): `counter.Local(T)` and `counter.Atomic(T)` are an unsigned integer and an add, wrapping, with no way to reset.
 - [Gauges](https://baskingspot.dev/metrics/#gauges): `gauge.Local(T)` and `gauge.Atomic(T)` are a number with `set`, `add`, `sub`, `inc`, `dec`, and `get`; the integer may be signed and the float is `f32` or `f64`.
+- [Collecting](https://baskingspot.dev/metrics/#collecting): two ordinary collectors merge worker snapshots and walk an existing keyed map with caller `hash` and `eql`; no library collection type or hook is needed.
 
 Not implemented:
 
@@ -50,6 +51,8 @@ Not implemented:
 - Ordering, family uniqueness, and a document model. The writer lays down lines.
 - A recording type that writes. Read the number with `get` and pass it to the writer.
 - A registry, global state, or a `var` of any kind.
+- A collection model or collector hook. Collectors are ordinary functions over caller-owned state.
+- Allocation, clocks, expiry policy, and synchronization. The caller owns its collections and their policy.
 - Validation of a histogram's counters beyond the length.
 - OpenMetrics 1.0, exemplars, `_created` series, and native histograms.
 - `process_*` collectors. `getrusage` and `/proc/self` are the operating system's numbers.
