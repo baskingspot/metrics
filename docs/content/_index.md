@@ -23,7 +23,7 @@ order, and whether a family has help text are the caller's business.
 - [The primitives](#the-primitives): `Writer` writes one record at a time, and every composition above it is built from those methods.
 - [Counters](#counters): `counter.Local(T)` and `counter.Atomic(T)` are an unsigned integer and an add, wrapping, with no way to reset.
 - [Gauges](#gauges): `gauge.Local(T)` and `gauge.Atomic(T)` are a number with `set`, `add`, `sub`, `inc`, `dec`, and `get`; the integer may be signed and the float is `f32` or `f64`.
-- [Collecting](#collecting): two ordinary collectors merge worker snapshots and walk an existing keyed map with caller `hash` and `eql`; no library collection type or hook is needed.
+- [Collecting](#collecting): two ordinary collectors merge worker snapshots and walk an existing keyed map with caller `hash` and `eql`.
 - [Limits](#limits): what is deliberately not here, from HTTP to a registry.
 
 The [API reference](api/) documents every public symbol.
@@ -441,40 +441,54 @@ when you want the header.
 
 # Collecting
 
-A scrape reads state the caller owns. The recording types hold the numbers,
-and the caller chooses which workers and keys appear. The two collectors below
-are ordinary functions over caller-owned collections; the library adds no
-registry or collection type.
+A scrape reads state the caller owns. The recording types hold the numbers;
+the caller chooses which workers and keys appear.
 
 ## Merge worker snapshots
 
 A worker's counters and histograms are plain fields, one set per worker. `get`
-supplies each counter, and `histogram.Fixed.mergeAllPtrs` or a `Snapshot` loop
-folds the histograms before one series is written. Counting the workers inside
-your own function keeps the policy where it belongs: which workers exist, what
-order they are visited, and what happens when one is gone.
+supplies each counter, and a `Snapshot` loop folds the histograms before one
+series is written. Counting the workers inside your own function keeps the
+policy where it belongs: which workers exist, what order they are visited, and
+what happens when one is gone.
+
+```zig
+for (workers) |*worker| {
+    requests +%= worker.requests.get();
+    var snap: Histogram.Snapshot = undefined;
+    worker.latency.snapshot(&snap);
+    latency.merge(&snap);
+}
+```
 
 ## Keyed values
 
 For interned keys, pass the caller's `hash` and equality function to the map
 you already use. `std.array_hash_map.Custom` takes a context whose `hash`
-returns `u32` and whose `eql(a, b, b_index)` compares the key fields; pointer
-identity and tagged low bits stay in that context, and the map never reads key
-bytes. Allocation, expiry, and synchronization stay with the map's owner. A
-keyed collector walks the map with `iterator()` and writes one family at a
-time: write `# HELP` and `# TYPE` once with `writeFamily`, then loop entries
-for that family so the document keeps each family contiguous.
+returns `u32` and whose `eql(a, b, b_index)` compares the key fields; the
+example uses pointer identity for the tenant and the role field in the hash.
+Allocation, expiry, and synchronization stay with the map's owner. A keyed
+collector walks the map with `iterator()` and writes one family at a time:
+write `# HELP` and `# TYPE` once with `writeFamily`, then loop entries for that
+family so the document keeps each family contiguous.
+
+## One writer
+
+The two collectors write to the same writer with two ordinary calls:
+
+```zig
+try collectWorkers(&w, workers);
+try collectKeyed(&w, &map);
+```
+
+The runnable example is
+[`docs/examples/collect.zig`](https://github.com/baskingspot/metrics/blob/main/docs/examples/collect.zig).
 
 ## Why no hook
 
-A shared collect hook is a function pointer, a context, and a loop. The
-example's test builds that list and compares it to two ordinary calls. Both
-write the same bytes; the hook removes no work that `Writer` and the two
-collector functions do not already do. The library ships no hook type.
-
-```zig
-{{ load_data(path = "examples/collect.zig", format = "plain") | trim_end }}
-```
+A shared hook list in the example's test needs a context union and a dispatch
+function and writes the same bytes as the two calls, so the library ships no
+hook type.
 
 # Limits
 
@@ -486,8 +500,6 @@ What is not here, named so nobody has to look.
 - A recording type that writes. Read the number with `get` and pass it to the
   writer.
 - A registry, global state, or a `var` of any kind.
-- A collection model or collector hook. Collectors are ordinary functions over
-  caller-owned state.
 - Allocation, clocks, expiry policy, and synchronization. The caller owns its
   collections and their policy.
 - Validation of a histogram's counters beyond the length. Monotone counts, a
